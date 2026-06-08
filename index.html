@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algolia free-account test — blog search</title>
+
+  <!-- Algolia InstantSearch default theme -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/instantsearch.css@8/themes/satellite-min.css" />
+
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { font-size: 1.4rem; }
+    .note { background: #f0f4f8; border-radius: 8px; padding: .75rem 1rem; font-size: .85rem; color: #486581; margin-bottom: 1.5rem; }
+    .hit { padding: .75rem 0; border-bottom: 1px solid #e4e7eb; }
+    .hit a { font-size: 1.05rem; font-weight: 600; color: #0b69ff; text-decoration: none; }
+    .hit a:hover { text-decoration: underline; }
+    .hit__meta { font-size: .8rem; color: #829ab1; margin-top: .15rem; }
+    .hit__excerpt { font-size: .9rem; color: #486581; margin-top: .3rem; }
+    .ais-SearchBox { margin-bottom: 1rem; }
+    #stats { font-size: .8rem; color: #829ab1; margin-bottom: 1rem; }
+    mark { background: #fff3bf; padding: 0 .1em; }
+  </style>
+</head>
+<body>
+  <h1>Blog search — Algolia free-account test</h1>
+
+  <div class="note">
+    Try a typo on purpose: <strong>acountant</strong>, <strong>invoce</strong>, <strong>portl</strong> —
+    results should still appear (typo tolerance). This page runs entirely against Algolia's cloud
+    using a <strong>search-only</strong> key (safe to expose in the browser).
+  </div>
+
+  <div id="searchbox"></div>
+  <div id="stats"></div>
+  <div id="hits"></div>
+  <div id="poweredby" style="margin-top:1.5rem;"></div>
+
+  <!-- Algolia libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/algoliasearch@4/dist/algoliasearch-lite.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/instantsearch.js@4"></script>
+
+  <script>
+    // ── 1. Fill these in from your Algolia dashboard ──────────────
+    const APP_ID          = '4COACB3Q68';                          // Application ID
+    const SEARCH_ONLY_KEY = 'fae5f1c7ab7bd951c787b08e236e1841';    // Search-Only API Key (verified: read-only)
+    const INDEX_NAME      = 'dummy-posts';                         // index created from dummy-posts.json upload
+
+    // ── 2. Wire up InstantSearch ──────────────────────────────────
+    const searchClient = algoliasearch(APP_ID, SEARCH_ONLY_KEY);
+
+    const search = instantsearch({
+      indexName: INDEX_NAME,
+      searchClient,
+      future: { preserveSharedStateOnUnmount: true },
+    });
+
+    const { searchBox, hits, stats, poweredBy } = instantsearch.widgets;
+
+    search.addWidgets([
+      searchBox({
+        container: '#searchbox',
+        placeholder: 'Search the blog…',
+        autofocus: true,
+      }),
+      stats({ container: '#stats' }),
+      hits({
+        container: '#hits',
+        templates: {
+          empty: 'No results for <q>{{ query }}</q>',
+          item(hit, { html, components }) {
+            return html`
+              <div class="hit">
+                <a href="${hit.url}" target="_blank" rel="noopener">
+                  ${components.Highlight({ attribute: 'title', hit })}
+                </a>
+                <div class="hit__meta">${hit.category} · ${hit.author}</div>
+                <div class="hit__excerpt">
+                  ${components.Highlight({ attribute: 'excerpt', hit })}
+                </div>
+              </div>
+            `;
+          },
+        },
+      }),
+      poweredBy({ container: '#poweredby' }),
+    ]);
+
+    search.start();
+  </script>
+</body>
+</html>
